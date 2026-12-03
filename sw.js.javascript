@@ -1,4 +1,4 @@
-const CACHE_NAME = 'tuba-hub-v2';
+const CACHE_NAME = 'tuba-hub-v3';
 const ASSETS = [
   './',
   './index.html',
