@@ -1,0 +1,1288 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>ناقلات النفط | مستودع الطوبة</title>
+<meta name="theme-color" content="#ffffff" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="الطوبة" />
+<link rel="icon" type="image/png" href="icon-192.png" />
+<link rel="apple-touch-icon" id="appleIcon" href="icon-180.png" />
+<link rel="manifest" href="manifest.json" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f5f6f8;
+    --line:#e0e4ea;
+    --line2:#eef0f3;
+    --red:#c62828;
+    --red-dark:#8e1c1c;
+    --red-light:#ef5350;
+    --red-soft:rgba(198,40,40,.08);
+    --red-glow:rgba(198,40,40,.22);
+    --black:#111418;
+    --green:#25d366;
+    --green-dark:#0e8a45;
+    --muted:#6b7280;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:'Tajawal','Cairo',-apple-system,BlinkMacSystemFont,'Segoe UI',Tahoma,Arial,sans-serif;
+    color:var(--black);
+    min-height:100vh;
+    padding:14px 12px 34px;
+    background:
+      radial-gradient(1200px 620px at 88% -12%, rgba(198,40,40,.06), transparent 62%),
+      radial-gradient(900px 520px at -10% 105%, rgba(37,211,102,.05), transparent 60%),
+      linear-gradient(180deg,#f8f9fb 0%,#f0f2f5 55%,#f8f9fb 100%);
+    background-attachment:fixed;
+  }
+  .wrap{max-width:1100px;margin:0 auto}
+
+  /* ================= HEADER ================= */
+  header.top{
+    display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
+    background:#ffffff;
+    border:1px solid var(--line);
+    border-radius:22px;
+    padding:16px 18px;
+    box-shadow:0 12px 30px -18px rgba(0,0,0,.15), 0 2px 6px rgba(0,0,0,.03);
+  }
+  .brand{display:flex;align-items:center;gap:14px;min-width:0}
+  .logo{
+    width:58px;height:58px;flex:0 0 58px;border-radius:17px;
+    display:grid;place-items:center;
+    background:linear-gradient(150deg,#fdecea,#fff5f5);
+    border:1px solid rgba(198,40,40,.25);
+    box-shadow:0 8px 20px -12px rgba(198,40,40,.5), inset 0 1px 0 #fff;
+  }
+  .brand-txt h1{margin:0;font-size:24px;font-weight:900;letter-spacing:.2px;line-height:1.2;color:var(--red)}
+  .brand-txt span{font-size:15px;color:var(--red-dark);font-weight:800;opacity:.9}
+
+  .clock{text-align:left;font-variant-numeric:tabular-nums;margin-inline-start:auto}
+  .clock .t{font-size:30px;font-weight:900;color:var(--black);letter-spacing:.5px;line-height:1.15}
+  .clock .d{font-size:14px;color:var(--red);margin-top:4px;font-weight:800}
+
+  /* ================= MODE BAR ================= */
+  .modebar{
+    display:flex;gap:5px;padding:6px;border-radius:18px;
+    background:#ffffff;border:1px solid var(--line);
+    margin:14px auto 0;width:fit-content;
+    box-shadow:0 6px 20px -12px rgba(0,0,0,.12);
+  }
+  .modebar button{
+    border:0;background:transparent;color:var(--red);
+    font-family:inherit;font-size:16px;font-weight:800;
+    padding:11px 24px;border-radius:13px;cursor:pointer;transition:.22s;
+    white-space:nowrap;
+  }
+  .modebar button.active{
+    background:linear-gradient(135deg,var(--red-light),var(--red-dark));
+    color:#ffffff;font-weight:900;
+    box-shadow:0 8px 18px -10px var(--red-glow);
+  }
+
+  /* ================= CARDS ================= */
+  .grid{display:grid;grid-template-columns:1fr;gap:16px;margin-top:16px}
+  @media(min-width:860px){ .grid.dual{grid-template-columns:1fr 1fr} }
+
+  .card{
+    padding:20px;border-radius:22px;
+    background:#ffffff;
+    border:1px solid var(--line);
+    box-shadow:0 12px 30px -18px rgba(0,0,0,.14), 0 2px 6px rgba(0,0,0,.03);
+    animation:pop .35s ease both;
+  }
+  @keyframes pop{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  .card.hidden{display:none}
+
+  .card-head{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+  .head-ico{
+    width:48px;height:48px;flex:0 0 48px;border-radius:14px;
+    display:grid;place-items:center;font-size:24px;
+    background:linear-gradient(150deg, rgba(198,40,40,.14), rgba(198,40,40,.04));
+    border:1px solid rgba(198,40,40,.22);
+  }
+  .card-head .inp{flex:1;padding:14px 16px;font-size:20px;font-weight:900}
+
+  .fields{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .fld{display:block}
+  .fld.full{grid-column:1 / -1}
+  .fld > span{
+    display:block;font-size:15px;color:var(--red);
+    margin:0 2px 8px 0;font-weight:800;
+  }
+  .fld > span em{font-style:normal;color:rgba(198,40,40,.65);font-size:13px;font-weight:700}
+
+  .inp{
+    width:100%;padding:15px 16px;font-family:inherit;font-size:22px;font-weight:800;
+    color:var(--black);
+    background:#ffffff;
+    border:1.5px solid var(--line);
+    border-radius:15px;outline:none;transition:.2s;
+  }
+  .inp::placeholder{color:#b5bcc7;font-weight:600}
+  .inp:focus{
+    border-color:var(--red);
+    box-shadow:0 0 0 3px var(--red-soft);
+  }
+  input[type=number]{direction:ltr;text-align:right;-moz-appearance:textfield}
+  input[type=number]::-webkit-outer-spin-button,
+  input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+
+  select.inp{
+    appearance:none;-webkit-appearance:none;-moz-appearance:none;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='18' height='11' viewBox='0 0 14 9'><path d='M1 1l6 6 6-6' fill='none' stroke='%23c62828' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>");
+    background-repeat:no-repeat;
+    background-position:left 16px center;
+    padding-left:44px;
+    cursor:pointer;
+  }
+  select.inp option{background:#ffffff;color:var(--black);font-weight:800}
+
+  /* ================= PROGRESS ================= */
+  .prog{margin:18px 0 16px}
+  .prog-top{display:flex;justify-content:space-between;align-items:center;font-size:16px;color:var(--red);font-weight:800;margin-bottom:9px}
+  .prog-top b{color:var(--black);font-size:20px;font-weight:900}
+  .bar{height:12px;border-radius:99px;background:#eef0f3;overflow:hidden;border:1px solid var(--line2)}
+  .bar > i{
+    display:block;height:100%;width:0;border-radius:99px;
+    background:linear-gradient(90deg,var(--red-light),var(--red-dark));
+    transition:width .45s cubic-bezier(.4,0,.2,1);
+    box-shadow:0 0 10px rgba(198,40,40,.35);
+  }
+
+  /* ================= RESULTS ================= */
+  .results{display:grid;gap:10px;margin-bottom:16px}
+  .res{
+    display:flex;justify-content:space-between;align-items:center;gap:12px;
+    padding:14px 16px;border-radius:14px;
+    background:#fbfcfd;
+    border:1px solid var(--line2);
+  }
+  .res .lbl{font-size:16px;color:var(--red);font-weight:800}
+  .res .val{font-weight:900;font-size:22px;color:var(--black);font-variant-numeric:tabular-nums;text-align:left}
+
+  /* ================= SUMMARY ================= */
+  .summary{
+    margin-top:16px;
+    border-color:rgba(198,40,40,.22);
+    background:linear-gradient(160deg, rgba(198,40,40,.06), rgba(255,255,255,.5));
+  }
+  .pill{
+    background:linear-gradient(135deg,var(--red-light),var(--red-dark));
+    color:#ffffff;font-weight:900;font-size:16px;
+    padding:11px 18px;border-radius:13px;white-space:nowrap;
+    box-shadow:0 8px 18px -10px var(--red-glow);
+  }
+  .sum-grid{display:grid;grid-template-columns:1fr;gap:11px}
+  @media(min-width:700px){ .sum-grid{grid-template-columns:1fr 1fr} }
+  .sum-item{
+    display:flex;justify-content:space-between;align-items:center;gap:12px;
+    padding:15px 17px;border-radius:14px;
+    background:#ffffff;
+    border:1px solid var(--line2);
+  }
+  .sum-item span{font-size:15px;color:var(--red);font-weight:800}
+  .sum-item b{font-size:20px;font-weight:900;color:var(--black);text-align:left;font-variant-numeric:tabular-nums}
+
+  /* ================= ACTIONS ================= */
+  .global-actions{display:flex;gap:10px;margin-top:22px}
+  .btn{
+    flex:1;border:0;border-radius:17px;padding:18px 12px;
+    font-family:inherit;font-size:18px;font-weight:900;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;gap:10px;
+    transition:transform .14s, filter .2s, box-shadow .2s;
+  }
+  .btn:active{transform:scale(.965)}
+  .btn-wa{
+    background:linear-gradient(135deg,#2ee06f,#109c4f);
+    color:#03240f;
+    box-shadow:0 14px 28px -16px rgba(37,211,102,.75);
+  }
+  .btn-wa:hover{filter:brightness(1.07)}
+  .btn-clr{
+    background:#ffffff;
+    color:var(--red);
+    border:1.5px solid rgba(198,40,40,.35);
+    flex:0 0 auto;padding-inline:24px;
+    box-shadow:0 6px 16px -10px rgba(198,40,40,.25);
+  }
+  .btn-clr:hover{background:var(--red-soft)}
+
+  /* ================= PHONE ================= */
+  .sendto{
+    display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+    margin:20px auto 0;max-width:560px;
+    padding:15px 18px;border-radius:18px;
+    background:#ffffff;
+    border:1px solid var(--line);
+    box-shadow:0 6px 20px -14px rgba(0,0,0,.12);
+  }
+  .sendto label{font-size:15px;color:var(--red);font-weight:800;white-space:nowrap}
+  .sendto .inp{flex:1;min-width:160px;padding:12px 14px;font-size:18px}
+
+  /* ================= FOOTER ================= */
+  footer{
+    text-align:center;margin-top:26px;padding-top:18px;
+    border-top:1px solid var(--line2);
+    color:var(--red);font-size:15px;line-height:2;font-weight:700;
+  }
+  footer b{color:var(--red-dark);font-weight:900;font-size:16px}
+  footer .dot{opacity:.4;margin:0 6px;color:var(--red)}
+
+  /* ================= START OVERLAY ================= */
+  .overlay{
+    position:fixed;inset:0;z-index:200;
+    display:grid;place-items:center;
+    background:rgba(248,249,251,.96);
+    -webkit-backdrop-filter:blur(12px);
+    backdrop-filter:blur(12px);
+    padding:20px;
+    transition:opacity .32s ease, visibility .32s;
+  }
+  .overlay.hide{opacity:0;visibility:hidden;pointer-events:none}
+  .start-card{
+    width:100%;max-width:440px;
+    background:#ffffff;
+    border:1px solid var(--line);
+    border-radius:28px;
+    padding:32px 24px 26px;
+    text-align:center;
+    box-shadow:0 30px 60px -28px rgba(0,0,0,.20), 0 4px 10px rgba(0,0,0,.04);
+    animation:pop .4s ease both;
+  }
+  .start-logo{
+    width:92px;height:92px;margin:0 auto;border-radius:28px;
+    display:grid;place-items:center;
+    background:linear-gradient(150deg,#fdecea,#fff5f5);
+    border:1px solid rgba(198,40,40,.30);
+    box-shadow:0 14px 34px -18px rgba(198,40,40,.5), inset 0 1px 0 #fff;
+  }
+  .start-card h2{margin:18px 0 8px;font-size:24px;font-weight:900;color:var(--red)}
+  .start-card p{margin:0 0 24px;color:var(--red-dark);font-size:16px;font-weight:700;opacity:.85}
+  .start-btn{
+    display:block;width:100%;margin-bottom:12px;
+    padding:19px;border-radius:18px;
+    background:#ffffff;
+    border:1.5px solid var(--line);
+    color:var(--red);font-family:inherit;font-size:19px;font-weight:900;
+    cursor:pointer;transition:.2s;
+  }
+  .start-btn.primary{
+    background:linear-gradient(135deg,var(--red-light),var(--red-dark));
+    color:#ffffff;border-color:transparent;
+    box-shadow:0 16px 32px -18px var(--red-glow);
+  }
+  .start-btn:active{transform:scale(.97)}
+
+  /* ================= TOAST ================= */
+  #toast{
+    position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(20px);
+    background:#ffffff;
+    border:2px solid var(--red);
+    color:var(--black);
+    padding:14px 24px;border-radius:16px;
+    font-size:16px;font-weight:800;
+    opacity:0;pointer-events:none;transition:.3s;z-index:300;
+    max-width:90vw;text-align:center;
+    box-shadow:0 20px 44px -20px rgba(0,0,0,.20);
+  }
+  #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <header class="top">
+    <div class="brand">
+      <div class="logo">
+        <svg viewBox="0 0 64 64" width="34" height="34" aria-hidden="true">
+          <defs>
+            <linearGradient id="lg" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#ef5350"/>
+              <stop offset="1" stop-color="#8e1c1c"/>
+            </linearGradient>
+          </defs>
+          <path d="M32 5c6.4 10.6 14.5 17 14.5 25.4A14.5 14.5 0 1 1 17.5 30.4C17.5 22 25.6 15.6 32 5z" fill="url(#lg)"/>
+          <ellipse cx="27" cy="27" rx="3.2" ry="5" transform="rotate(-20 27 27)" fill="rgba(255,255,255,.55)"/>
+          <path d="M12 55h40" stroke="#c62828" stroke-width="3.2" stroke-linecap="round" opacity=".55"/>
+        </svg>
+      </div>
+      <div class="brand-txt">
+        <h1>ناقلات النفط</h1>
+        <span>مستودع الطوبة</span>
+      </div>
+    </div>
+
+    <div class="clock">
+      <div class="t" id="clockTime">--:--:--</div>
+      <div class="d" id="clockDate">—</div>
+    </div>
+  </header>
+
+  <div class="modebar" id="modeBar">
+    <button type="button" data-mode="single" class="active">منصة واحدة</button>
+    <button type="button" data-mode="dual">منصتان</button>
+  </div>
+
+  <div class="grid" id="grid"></div>
+
+  <section class="card summary hidden" id="summaryCard">
+    <div class="card-head">
+      <span class="pill">📊 ملخص التحميل المشترك</span>
+    </div>
+    <div class="sum-grid">
+      <div class="sum-item"><span>مجموع معدل التحميل</span><b id="sRate">—</b></div>
+      <div class="sum-item"><span>إجمالي الحمولة المتبقية</span><b id="sTotalRem">—</b></div>
+      <div class="sum-item"><span>المنصة الأقرب للانتهاء</span><b id="sNear">—</b></div>
+      <div class="sum-item"><span>الحمولة المتبقية بعد انتهاء المنصة الأقرب</span><b id="sRem">—</b></div>
+      <div class="sum-item"><span>مدة إنهاء الحمولة المتبقية (بالمعدل المجموع)</span><b id="sDur">—</b></div>
+      <div class="sum-item"><span>وقت الانتهاء الكلي</span><b id="sEnd">—</b></div>
+    </div>
+  </section>
+
+  <div class="global-actions">
+    <button type="button" class="btn btn-wa" id="sendBtn">📤 إرسال التقرير كصورة</button>
+    <button type="button" class="btn btn-clr" id="clearBtn">🗑️ مسح</button>
+  </div>
+
+  <div class="sendto">
+    <label for="phone">📱 رقم واتساب (اختياري)</label>
+    <input id="phone" class="inp" type="tel" inputmode="tel" autocomplete="off" placeholder="9647xxxxxxxxx" />
+  </div>
+
+  <footer>
+    مبرمج التطبيق <b>أسامة عبد العباس</b><span class="dot">•</span>القياس بالبرميل
+    <br>© <span id="year"></span> مستودع الطوبة
+  </footer>
+
+</div>
+
+<div class="overlay" id="startOverlay">
+  <div class="start-card">
+    <div class="start-logo">
+      <svg viewBox="0 0 64 64" width="52" height="52" aria-hidden="true">
+        <defs>
+          <linearGradient id="lg2" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#ef5350"/>
+            <stop offset="1" stop-color="#8e1c1c"/>
+          </linearGradient>
+        </defs>
+        <path d="M32 5c6.4 10.6 14.5 17 14.5 25.4A14.5 14.5 0 1 1 17.5 30.4C17.5 22 25.6 15.6 32 5z" fill="url(#lg2)"/>
+        <ellipse cx="27" cy="27" rx="3.2" ry="5" transform="rotate(-20 27 27)" fill="rgba(255,255,255,.55)"/>
+        <path d="M12 55h40" stroke="#c62828" stroke-width="3.2" stroke-linecap="round" opacity=".55"/>
+      </svg>
+    </div>
+    <h2>ناقلات النفط — مستودع الطوبة</h2>
+    <p>هل التحميل على منصة واحدة أم أكثر؟</p>
+    <button type="button" class="start-btn primary" data-start="single">🛢️ منصة واحدة</button>
+    <button type="button" class="start-btn" data-start="dual">🛢️🛢️ منصتان</button>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+/* ============ معالج الأخطاء العام ============ */
+window.addEventListener('error', function (e) {
+  console.error('Global error:', e);
+  var el = document.getElementById('_err_banner');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = '_err_banner';
+    el.style.cssText = 'position:fixed;top:0;left:0;right:0;padding:12px 16px;background:#c62828;color:#fff;text-align:center;font-family:Tahoma,sans-serif;direction:rtl;z-index:99999;font-size:13px;font-weight:bold;line-height:1.6';
+    document.body.appendChild(el);
+  }
+  el.textContent = '⚠️ خطأ: ' + (e.message || 'غير معروف') + ' — افتح F12 للتفاصيل';
+});
+
+/* ============ إعادة ضبط عبر ?reset ============ */
+if (location.search.indexOf('reset') !== -1) {
+  (async function () {
+    try {
+      if ('serviceWorker' in navigator) {
+        var regs = await navigator.serviceWorker.getRegistrations();
+        for (var i = 0; i < regs.length; i++) { await regs[i].unregister(); }
+      }
+      if ('caches' in window) {
+        var keys = await caches.keys();
+        for (var k = 0; k < keys.length; k++) { await caches.delete(keys[k]); }
+      }
+      alert('تم مسح الكاش. سيتم إعادة التحميل الآن.');
+      location.replace(location.pathname);
+    } catch (err) {
+      console.error(err);
+      alert('فشل المسح: ' + err.message);
+    }
+  })();
+}
+
+/* =========================================================================
+   ناقلات النفط — مستودع الطوبة
+   مبرمج التطبيق: أسامة عبد العباس
+   ========================================================================= */
+(function () {
+  "use strict";
+
+  var PLATFORMS = ["s.p.m/1", "s.p.m/2", "s.p.m/3", "s.p.m/4", "s.p.m/5"];
+  var CAPACITIES = [
+    { v: 1000000, t: "1 مليون" },
+    { v: 1500000, t: "1.5 مليون" },
+    { v: 2000000, t: "2 مليون" }
+  ];
+
+  var S = { mode: "single" };
+  var cardData = { 1: null, 2: null };
+
+  function $(id) { return document.getElementById(id); }
+
+  /* ======================= القوالب ======================= */
+  function cardHTML(i) {
+    var platOpts = PLATFORMS.map(function (p) {
+      return '<option value="' + p + '">' + p + "</option>";
+    }).join("");
+    var capOpts = CAPACITIES.map(function (c) {
+      return '<option value="' + c.v + '">' + c.t + "</option>";
+    }).join("");
+
+    return '' +
+    '<section class="card" id="card' + i + '">' +
+      '<div class="card-head">' +
+        '<div class="head-ico">🛢️</div>' +
+        '<select id="plat' + i + '" class="inp" autocomplete="off">' + platOpts + "</select>" +
+      "</div>" +
+      '<div class="fields">' +
+        '<label class="fld full">' +
+          "<span>حمولة الناقلة <em>(برميل)</em></span>" +
+          '<select id="cap' + i + '" class="inp" autocomplete="off">' +
+            '<option value="">— اختر الحمولة —</option>' + capOpts +
+          "</select>" +
+        "</label>" +
+        '<label class="fld">' +
+          "<span>النفط المحمل <em>(برميل)</em></span>" +
+          '<input id="loaded' + i + '" class="inp" type="number" inputmode="decimal" step="any" min="0" placeholder="0" autocomplete="off">' +
+        "</label>" +
+        '<label class="fld">' +
+          "<span>معدل التحميل <em>(برميل / ساعة)</em></span>" +
+          '<input id="rate' + i + '" class="inp" type="number" inputmode="decimal" step="any" min="0" placeholder="0" autocomplete="off">' +
+        "</label>" +
+      "</div>" +
+      '<div class="prog">' +
+        '<div class="prog-top"><span>نسبة التحميل</span><b id="pct' + i + '">0%</b></div>' +
+        '<div class="bar"><i id="bar' + i + '"></i></div>' +
+      "</div>" +
+      '<div class="results">' +
+        '<div class="res"><span class="lbl">⏳ المتبقي للتحميل</span><span class="val" id="rem' + i + '">—</span></div>' +
+        '<div class="res"><span class="lbl">⌛ مدة الانتهاء</span><span class="val" id="dur' + i + '">—</span></div>' +
+        '<div class="res"><span class="lbl">🕓 وقت الانتهاء</span><span class="val" id="end' + i + '">—</span></div>' +
+      "</div>" +
+      '<label class="fld">' +
+        "<span>ملاحظة</span>" +
+        '<input id="note' + i + '" class="inp" type="text" autocomplete="off" placeholder="تُملأ لاحقاً (اختياري)">' +
+      "</label>" +
+    "</section>";
+  }
+
+  /* ======================= أدوات ======================= */
+  function num(id) {
+    var v = parseFloat($(id).value);
+    return isFinite(v) && v > 0 ? v : 0;
+  }
+  function fmt(n) {
+    if (!isFinite(n)) return "0";
+    return n.toLocaleString("en-US", { maximumFractionDigits: 2 });
+  }
+  function two(n) { return (n < 10 ? "0" : "") + n; }
+  function fmtTime(d) {
+    var h = d.getHours(), m = d.getMinutes();
+    var p = h >= 12 ? "م" : "ص";
+    var h12 = h % 12; if (h12 === 0) h12 = 12;
+    return two(h12) + ":" + two(m) + " " + p;
+  }
+  function fmtClock(d) {
+    var h = d.getHours(), m = d.getMinutes(), s = d.getSeconds();
+    var p = h >= 12 ? "م" : "ص";
+    var h12 = h % 12; if (h12 === 0) h12 = 12;
+    return two(h12) + ":" + two(m) + ":" + two(s) + " " + p;
+  }
+  function fmtDate(d) {
+    try {
+      return d.toLocaleDateString("ar-IQ-u-nu-latn", {
+        weekday: "long", day: "numeric", month: "long", year: "numeric"
+      });
+    } catch (e) {
+      try { return d.toLocaleDateString("ar"); } catch (e2) { return d.toDateString(); }
+    }
+  }
+  function fmtDur(h) {
+    if (!isFinite(h) || h <= 0) return "—";
+    var tm = Math.round(h * 60);
+    if (tm <= 0) return "أقل من دقيقة";
+    var d = Math.floor(tm / 1440);
+    var hh = Math.floor((tm % 1440) / 60);
+    var mm = tm % 60;
+    var p = [];
+    if (d) p.push(d + " يوم");
+    if (hh) p.push(hh + " ساعة");
+    if (mm) p.push(mm + " دقيقة");
+    return p.join(" و ") || "أقل من دقيقة";
+  }
+  function fmtDurShort(h) {
+    if (!isFinite(h) || h <= 0) return "—";
+    var tm = Math.round(h * 60);
+    if (tm <= 0) return "0";
+    var d = Math.floor(tm / 1440);
+    var hh = Math.floor((tm % 1440) / 60);
+    var mm = tm % 60;
+    var s = "";
+    if (d) s += d + "ي ";
+    if (hh) s += hh + "س ";
+    if (mm) s += mm + "د";
+    return s.trim() || "0";
+  }
+  function toast(msg) {
+    var t = $("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(t._tid);
+    t._tid = setTimeout(function () { t.classList.remove("show"); }, 3200);
+  }
+
+  /* ======================= قراءة الكرت ======================= */
+  function readCard(i) {
+    var capEl = $("cap" + i);
+    var cap = capEl && capEl.value ? parseFloat(capEl.value) : 0;
+    var loaded = num("loaded" + i);
+    var rate = num("rate" + i);
+    var name = $("plat" + i) ? $("plat" + i).value : "s.p.m/" + i;
+    var note = ($("note" + i).value || "").trim();
+    var remaining = Math.max(0, cap - loaded);
+    var durH = (cap > 0 && rate > 0) ? remaining / rate : 0;
+    var done = cap > 0 && remaining === 0;
+    var valid = cap > 0 && rate > 0 && remaining > 0;
+    return {
+      i: i, cap: cap, loaded: loaded, rate: rate,
+      name: name, note: note, remaining: remaining,
+      durH: durH, valid: valid, done: done
+    };
+  }
+
+  function updateCard(i) {
+    var d = readCard(i);
+    cardData[i] = d;
+    var pct = d.cap > 0 ? Math.min(100, (d.loaded / d.cap) * 100) : 0;
+    $("pct" + i).textContent = (d.cap > 0 ? pct.toFixed(1) : "0") + "%";
+    $("bar" + i).style.width = pct + "%";
+    $("rem" + i).textContent = d.cap > 0 ? fmt(d.remaining) + " برميل" : "—";
+    if (d.valid) {
+      $("dur" + i).textContent = fmtDur(d.durH);
+      $("end" + i).textContent = fmtTime(new Date(Date.now() + d.durH * 3600e3));
+    } else if (d.done) {
+      $("dur" + i).textContent = "مكتمل ✅";
+      $("end" + i).textContent = "—";
+    } else {
+      $("dur" + i).textContent = "—";
+      $("end" + i).textContent = "—";
+    }
+  }
+
+  function computeSummary() {
+    if (S.mode !== "dual") return null;
+    var a = cardData[1] || readCard(1);
+    var b = cardData[2] || readCard(2);
+    var combinedRate = (a.rate || 0) + (b.rate || 0);
+    var totalRemaining = (a.cap > 0 ? a.remaining : 0) + (b.cap > 0 ? b.remaining : 0);
+    var base = { ok: false, combinedRate: combinedRate, totalRemaining: totalRemaining };
+    if (!(a.cap > 0 && a.rate > 0 && b.cap > 0 && b.rate > 0)) return base;
+
+    var t1 = a.remaining / a.rate;
+    var t2 = b.remaining / b.rate;
+    var firstIsA = t1 <= t2;
+    var first = firstIsA ? a : b;
+    var second = firstIsA ? b : a;
+    var tFirst = Math.min(t1, t2);
+    var remAtFirst = Math.max(0, second.remaining - second.rate * tFirst);
+    var timeAfter = combinedRate > 0 ? remAtFirst / combinedRate : 0;
+
+    return {
+      ok: true, combinedRate: combinedRate, totalRemaining: totalRemaining,
+      first: first, second: second, tFirst: tFirst,
+      remAtFirst: remAtFirst, timeAfter: timeAfter,
+      totalEnd: new Date(Date.now() + (tFirst + timeAfter) * 3600e3)
+    };
+  }
+
+  function updateSummary() {
+    var show = S.mode === "dual";
+    $("summaryCard").classList.toggle("hidden", !show);
+    if (!show) return;
+    var s = computeSummary();
+    if (!s) return;
+    $("sRate").textContent = s.combinedRate > 0 ? fmt(s.combinedRate) + " برميل/ساعة" : "—";
+    $("sTotalRem").textContent = s.totalRemaining > 0 ? fmt(s.totalRemaining) + " برميل" : "—";
+    if (!s.ok) {
+      $("sNear").textContent = "—";
+      $("sRem").textContent = "—";
+      $("sDur").textContent = "—";
+      $("sEnd").textContent = "—";
+      return;
+    }
+    $("sNear").textContent = s.first.name + " — " + fmtDur(s.tFirst);
+    $("sRem").textContent = fmt(s.remAtFirst) + " برميل";
+    $("sDur").textContent = s.timeAfter > 0 ? fmtDur(s.timeAfter) : "—";
+    $("sEnd").textContent = fmtTime(s.totalEnd);
+  }
+
+  function updateAll() {
+    updateCard(1);
+    updateCard(2);
+    updateSummary();
+  }
+
+  /* ============================================================
+     ============  رسم تقرير الصورة 1274×1600  ==================
+     ============================================================ */
+  var C_RED = "#c62828";
+  var C_RED_DARK = "#8e1c1c";
+  var C_RED_LIGHT = "#ef5350";
+  var C_BLACK = "#111418";
+  var C_GREEN = "#1faa52";
+  var FONT = "'Tajawal','Cairo',sans-serif";
+
+  function cRoundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  function drawDroplet(ctx, cx, cy, r) {
+    ctx.save();
+    var g = ctx.createLinearGradient(cx - r, cy - r, cx + r, cy + r);
+    g.addColorStop(0, C_RED_LIGHT);
+    g.addColorStop(1, C_RED_DARK);
+    ctx.beginPath();
+    ctx.moveTo(cx, cy - r);
+    ctx.bezierCurveTo(cx + r * 0.72, cy - r * 0.18, cx + r, cy + r * 0.12, cx + r, cy + r * 0.36);
+    ctx.arc(cx, cy + r * 0.36, r, 0, Math.PI, false);
+    ctx.bezierCurveTo(cx - r, cy + r * 0.12, cx - r * 0.72, cy - r * 0.18, cx, cy - r);
+    ctx.closePath();
+    ctx.fillStyle = g;
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function truncate(str, n) {
+    str = String(str || "");
+    return str.length > n ? str.slice(0, n - 1) + "…" : str;
+  }
+
+  function wrapText(ctx, text, x, y, maxW, lineH) {
+    var words = text.split(" ");
+    var line = "";
+    for (var i = 0; i < words.length; i++) {
+      var test = line ? line + " " + words[i] : words[i];
+      if (ctx.measureText(test).width > maxW && line) {
+        ctx.fillText(line, x, y);
+        line = words[i];
+        y += lineH;
+      } else { line = test; }
+    }
+    if (line) ctx.fillText(line, x, y);
+  }
+
+  /* ---------- تخطيط منصة واحدة ---------- */
+  function drawSingleLayout(ctx, W, PAD, Y0, e) {
+    var now = new Date();
+    var CW = W - PAD * 2;
+    var CY = Y0 + 30;
+
+    /* بطاقة اسم المنصة */
+    cRoundRect(ctx, PAD, CY, CW, 170, 22);
+    var g = ctx.createLinearGradient(PAD, CY, PAD + CW, CY + 170);
+    g.addColorStop(0, "rgba(198,40,40,.16)");
+    g.addColorStop(1, "rgba(198,40,40,.03)");
+    ctx.fillStyle = g;
+    ctx.fill();
+    ctx.strokeStyle = "rgba(198,40,40,.32)";
+    ctx.lineWidth = 3;
+    ctx.stroke();
+    ctx.textAlign = "right";
+    ctx.fillStyle = C_RED;
+    ctx.font = "800 34px " + FONT;
+    ctx.fillText("المنصة", W - PAD - 34, CY + 52);
+    ctx.fillStyle = C_BLACK;
+    ctx.font = "900 72px " + FONT;
+    ctx.fillText(e.name, W - PAD - 34, CY + 122);
+    CY += 200;
+
+    /* صندوقان: الحمولة والمحمل */
+    var gap = 22;
+    var halfW = (CW - gap) / 2;
+    var boxH = 230;
+
+    /* حمولة الناقلة */
+    cRoundRect(ctx, PAD + halfW + gap, CY, halfW, boxH, 20);
+    ctx.fillStyle = "#fbfcfd";
+    ctx.fill();
+    ctx.strokeStyle = "rgba(0,0,0,.10)";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.textAlign = "right";
+    ctx.fillStyle = C_RED;
+    ctx.font = "800 32px " + FONT;
+    ctx.fillText("حمولة الناقلة", PAD + halfW + gap + halfW - 28, CY + 50);
+    ctx.textAlign = "center";
+    ctx.fillStyle = C_BLACK;
+    ctx.font = "900 64px " + FONT;
+    ctx.fillText(e.cap > 0 ? fmt(e.cap) : "—", PAD + halfW + gap + halfW / 2, CY + 135);
+    ctx.fillStyle = C_RED;
+    ctx.font = "700 26px " + FONT;
+    ctx.fillText("برميل", PAD + halfW + gap + halfW / 2, CY + 190);
+
+    /* النفط المحمل */
+    cRoundRect(ctx, PAD, CY, halfW, boxH, 20);
+    ctx.fillStyle = "#fbfcfd";
+    ctx.fill();
+    ctx.strokeStyle = "rgba(0,0,0,.10)";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.textAlign = "right";
+    ctx.fillStyle = C_RED;
+    ctx.font = "800 32px " + FONT;
+    ctx.fillText("النفط المحمل", PAD + halfW - 28, CY + 50);
+    ctx.textAlign = "center";
+    ctx.fillStyle = C_BLACK;
+    ctx.font = "900 64px " + FONT;
+    ctx.fillText(e.cap > 0 ? fmt(e.loaded) : "—", PAD + halfW / 2, CY + 135);
+    ctx.fillStyle = C_RED;
+    ctx.font = "700 26px " + FONT;
+    ctx.fillText("برميل", PAD + halfW / 2, CY + 190);
+
+    CY += boxH + 24;
+
+    /* معدل التحميل */
+    cRoundRect(ctx, PAD, CY, CW, 170, 20);
+    ctx.fillStyle = "#fbfcfd";
+    ctx.fill();
+    ctx.strokeStyle = "rgba(0,0,0,.10)";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.textAlign = "right";
+    ctx.fillStyle = C_RED;
+    ctx.font = "800 32px " + FONT;
+    ctx.fillText("معدل التحميل", W - PAD - 32, CY + 50);
+    ctx.textAlign = "center";
+    ctx.fillStyle = C_BLACK;
+    ctx.font = "900 64px " + FONT;
+    ctx.fillText(e.rate > 0 ? fmt(e.rate) : "—", W / 2, CY + 118);
+    ctx.fillStyle = C_RED;
+    ctx.font = "700 24px " + FONT;
+    ctx.fillText("برميل / ساعة", W / 2, CY + 152);
+    CY += 170 + 30;
+
+    /* شريط النسبة */
+    ctx.textAlign = "right";
+    ctx.fillStyle = C_RED;
+    ctx.font = "800 32px " + FONT;
+    ctx.fillText("نسبة التحميل", W - PAD, CY + 30);
+    ctx.textAlign = "left";
+    ctx.fillStyle = C_BLACK;
+    ctx.font = "900 40px " + FONT;
+    var pct = e.cap > 0 ? Math.min(100, (e.loaded / e.cap) * 100) : 0;
+    ctx.fillText(pct.toFixed(1) + "%", PAD, CY + 30);
+
+    CY += 55;
+    cRoundRect(ctx, PAD, CY, CW, 30, 15);
+    ctx.fillStyle = "#eef0f3";
+    ctx.fill();
+    if (pct > 0) {
+      var fillW = CW * pct / 100;
+      cRoundRect(ctx, PAD + CW - fillW, CY, fillW, 30, 15);
+      var bg2 = ctx.createLinearGradient(PAD, CY, PAD + CW, CY);
+      bg2.addColorStop(0, C_RED_LIGHT);
+      bg2.addColorStop(1, C_RED_DARK);
+      ctx.fillStyle = bg2;
+      ctx.fill();
+    }
+    CY += 30 + 40;
+
+    /* النتائج */
+    var rows = [
+      ["⏳  المتبقي للتحميل", e.cap > 0 ? fmt(e.remaining) + " برميل" : "—"],
+      ["⌛  مدة الانتهاء", e.valid ? fmtDur(e.durH) : (e.done ? "مكتمل ✅" : "—")],
+      ["🕓  وقت الانتهاء", e.valid ? fmtTime(new Date(now.getTime() + e.durH * 3600e3)) : "—"]
+    ];
+
+    rows.forEach(function (row) {
+      cRoundRect(ctx, PAD, CY, CW, 130, 18);
+      ctx.fillStyle = "#fbfcfd";
+      ctx.fill();
+      ctx.strokeStyle = "rgba(0,0,0,.10)";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.textAlign = "right";
+      ctx.fillStyle = C_RED;
+      ctx.font = "800 32px " + FONT;
+      ctx.fillText(row[0], W - PAD - 30, CY + 65);
+      ctx.textAlign = "left";
+      ctx.fillStyle = C_BLACK;
+      ctx.font = "900 38px " + FONT;
+      ctx.fillText(row[1], PAD + 30, CY + 65);
+      CY += 130 + 14;
+    });
+
+    CY += 10;
+
+    /* الملاحظة */
+    if (e.note) {
+      cRoundRect(ctx, PAD, CY, CW, 140, 18);
+      ctx.fillStyle = "rgba(198,40,40,.04)";
+      ctx.fill();
+      ctx.strokeStyle = "rgba(198,40,40,.20)";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.textAlign = "right";
+      ctx.fillStyle = C_RED;
+      ctx.font = "900 30px " + FONT;
+      ctx.fillText("📌  ملاحظة", W - PAD - 28, CY + 46);
+      ctx.fillStyle = C_BLACK;
+      ctx.font = "700 30px " + FONT;
+      wrapText(ctx, e.note, W - PAD - 28, CY + 96, CW - 56, 40);
+    }
+  }
+
+  /* ---------- تخطيط منصتين ---------- */
+  function drawDualLayout(ctx, W, PAD, Y0, entries) {
+    var now = new Date();
+    var CW = W - PAD * 2;
+    var CY = Y0 + 30;
+
+    var COL_LBL = ["المنصة", "الحمولة", "المحمل",
+                   "المعدل", "المتبقي", "المدة", "الانتهاء"];
+    var COL_W = [180, 175, 175, 165, 175, 165, 175];
+    var totalW = COL_W.reduce(function (a, b) { return a + b; }, 0);
+    var scale = CW / totalW;
+    COL_W = COL_W.map(function (w) { return Math.floor(w * scale); });
+    var diff = CW - COL_W.reduce(function (a, b) { return a + b; }, 0);
+    COL_W[0] += diff;
+
+    var centers = [];
+    var xr = W - PAD;
+    for (var c = 0; c < COL_W.length; c++) {
+      centers.push(xr - COL_W[c] / 2);
+      xr -= COL_W[c];
+    }
+
+    var HEAD_H = 100, ROW_H = 150;
+
+    /* رأس الجدول */
+    cRoundRect(ctx, PAD, CY, CW, HEAD_H, 18);
+    ctx.fillStyle = C_RED;
+    ctx.fill();
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "900 28px " + FONT;
+    for (var h = 0; h < COL_LBL.length; h++) {
+      ctx.fillText(COL_LBL[h], centers[h], CY + HEAD_H / 2);
+    }
+    CY += HEAD_H;
+
+    /* الصفوف */
+    entries.forEach(function (e, r) {
+      if (r % 2 === 0) {
+        ctx.fillStyle = "rgba(198,40,40,.04)";
+        ctx.fillRect(PAD, CY, CW, ROW_H);
+      }
+      var vals = [
+        e.name,
+        e.cap > 0 ? fmt(e.cap) : "—",
+        e.cap > 0 ? fmt(e.loaded) : "—",
+        e.rate > 0 ? fmt(e.rate) : "—",
+        e.cap > 0 ? fmt(e.remaining) : "—",
+        e.valid ? fmtDurShort(e.durH) : (e.done ? "مكتمل" : "—"),
+        e.valid ? fmtTime(new Date(now.getTime() + e.durH * 3600e3)) : "—"
+      ];
+      ctx.font = "900 30px " + FONT;
+      ctx.textAlign = "center";
+      for (var k = 0; k < vals.length; k++) {
+        ctx.fillStyle = (k === 0) ? C_RED : C_BLACK;
+        ctx.fillText(String(vals[k]), centers[k], CY + ROW_H / 2);
+      }
+      CY += ROW_H;
+    });
+
+    ctx.strokeStyle = "rgba(0,0,0,.12)";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(PAD, CY);
+    ctx.lineTo(W - PAD, CY);
+    ctx.stroke();
+    CY += 55;
+
+    ctx.textAlign = "right";
+    ctx.fillStyle = C_RED;
+    ctx.font = "900 44px " + FONT;
+    ctx.fillText("ملخص التحميل المشترك", W - PAD, CY);
+    CY += 40;
+
+    var summary = computeSummary();
+    var rows = [];
+    if (summary) {
+      rows = [
+        ["مجموع معدل التحميل",
+          summary.combinedRate > 0 ? fmt(summary.combinedRate) + " برميل/ساعة" : "—"],
+        ["إجمالي الحمولة المتبقية",
+          summary.totalRemaining > 0 ? fmt(summary.totalRemaining) + " برميل" : "—"],
+        ["المنصة الأقرب للانتهاء",
+          summary.ok ? summary.first.name + " — " + fmtDur(summary.tFirst) : "—"],
+        ["الحمولة المتبقية بعد انتهاء المنصة الأقرب",
+          summary.ok ? fmt(summary.remAtFirst) + " برميل" : "—"],
+        ["مدة إنهاء الحمولة المتبقية (بالمعدل المجموع)",
+          summary.ok && summary.timeAfter > 0 ? fmtDur(summary.timeAfter) : "—"],
+        ["وقت الانتهاء الكلي",
+          summary.ok ? fmtTime(summary.totalEnd) : "—"]
+      ];
+    }
+
+    var rowH = 130;
+    rows.forEach(function (row) {
+      cRoundRect(ctx, PAD, CY, CW, rowH, 16);
+      ctx.fillStyle = "#fbfcfd";
+      ctx.fill();
+      ctx.strokeStyle = "rgba(0,0,0,.10)";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.textAlign = "right";
+      ctx.fillStyle = C_RED;
+      ctx.font = "800 26px " + FONT;
+      ctx.fillText(row[0], W - PAD - 26, CY + rowH / 2);
+      ctx.textAlign = "left";
+      ctx.fillStyle = C_BLACK;
+      ctx.font = "900 32px " + FONT;
+      ctx.fillText(row[1], PAD + 26, CY + rowH / 2);
+      CY += rowH + 12;
+    });
+
+    CY += 15;
+
+    var notes = entries.filter(function (e) { return e.note; });
+    if (notes.length) {
+      var panelH = 90 + notes.length * 50;
+      cRoundRect(ctx, PAD, CY, CW, panelH, 18);
+      ctx.fillStyle = "rgba(198,40,40,.04)";
+      ctx.fill();
+      ctx.strokeStyle = "rgba(198,40,40,.20)";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.textAlign = "right";
+      ctx.fillStyle = C_RED;
+      ctx.font = "900 32px " + FONT;
+      ctx.fillText("📌  ملاحظات", W - PAD - 28, CY + 46);
+      notes.forEach(function (e, k) {
+        ctx.textAlign = "right";
+        ctx.fillStyle = C_BLACK;
+        ctx.font = "700 26px " + FONT;
+        ctx.fillText(truncate(e.name + ": " + e.note, 55),
+                     W - PAD - 28, CY + 96 + k * 50);
+      });
+    }
+  }
+
+  /* ---------- بناء التقرير النهائي 1274×1600 ---------- */
+  function buildReportCanvas() {
+    var W = 1274, H = 1600;
+    var PAD = 44;
+    var HEADER_H = 230;
+    var FOOTER_Y = H - 100;
+
+    var cv = document.createElement("canvas");
+    cv.width = W;
+    cv.height = H;
+    var ctx = cv.getContext("2d");
+    ctx.direction = "rtl";
+    ctx.textBaseline = "middle";
+
+    /* خلفية بيضاء */
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, W, H);
+
+    /* شريط علوي بلون وردي فاتح */
+    var band = ctx.createLinearGradient(0, 0, 0, HEADER_H);
+    band.addColorStop(0, "rgba(198,40,40,.10)");
+    band.addColorStop(1, "rgba(198,40,40,.01)");
+    ctx.fillStyle = band;
+    ctx.fillRect(0, 0, W, HEADER_H);
+    ctx.fillStyle = C_RED;
+    ctx.fillRect(0, HEADER_H - 4, W, 4);
+
+    /* الشعار */
+    drawDroplet(ctx, W - PAD - 50, 105, 52);
+
+    /* العنوان */
+    ctx.textAlign = "right";
+    ctx.fillStyle = C_RED;
+    ctx.font = "900 62px " + FONT;
+    ctx.fillText("ناقلات النفط", W - PAD - 120, 90);
+    ctx.fillStyle = C_RED_DARK;
+    ctx.font = "800 36px " + FONT;
+    ctx.fillText("مستودع الطوبة", W - PAD - 120, 160);
+
+    /* التاريخ والوقت */
+    var now = new Date();
+    ctx.textAlign = "left";
+    ctx.fillStyle = C_BLACK;
+    ctx.font = "800 28px " + FONT;
+    ctx.fillText(fmtDate(now), PAD, 90);
+    ctx.fillStyle = C_RED;
+    ctx.font = "800 32px " + FONT;
+    ctx.fillText(fmtClock(now), PAD, 155);
+
+    /* المحتوى */
+    var dual = S.mode === "dual";
+    var entries = dual
+      ? [cardData[1] || readCard(1), cardData[2] || readCard(2)]
+      : [cardData[1] || readCard(1)];
+
+    if (dual) drawDualLayout(ctx, W, PAD, HEADER_H, entries);
+    else drawSingleLayout(ctx, W, PAD, HEADER_H, entries[0]);
+
+    /* الفوتر */
+    ctx.strokeStyle = "rgba(198,40,40,.25)";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(PAD, FOOTER_Y);
+    ctx.lineTo(W - PAD, FOOTER_Y);
+    ctx.stroke();
+
+    ctx.textAlign = "center";
+    ctx.fillStyle = C_RED;
+    ctx.font = "800 30px " + FONT;
+    ctx.fillText("مبرمج التطبيق: أسامة عبد العباس  •  القياس بالبرميل",
+                 W / 2, FOOTER_Y + 50);
+
+    return cv;
+  }
+
+  /* ======================= الإرسال ======================= */
+  function dataURLtoFile(dataURL, filename) {
+    var arr = dataURL.split(",");
+    var mime = arr[0].match(/:(.*?);/)[1];
+    var bstr = atob(arr[1]);
+    var n = bstr.length;
+    var u8 = new Uint8Array(n);
+    while (n--) { u8[n] = bstr.charCodeAt(n); }
+    return new File([u8], filename, { type: mime });
+  }
+
+  function shareReport() {
+    var go = function () {
+      var canvas;
+      try { canvas = buildReportCanvas(); }
+      catch (err) {
+        console.warn(err);
+        toast("تعذر إنشاء التقرير");
+        return;
+      }
+      var dataURL = canvas.toDataURL("image/png");
+      var phone = ($("phone").value || "").replace(/\D/g, "");
+      var file = null;
+      try { file = dataURLtoFile(dataURL, "tanker-report.png"); } catch (e) {}
+
+      if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+        navigator.share({
+          files: [file],
+          title: "تقرير ناقلات النفط — مستودع الطوبة"
+        }).catch(function (err) {
+          if (err && err.name === "AbortError") return;
+          fallbackDownload(dataURL, phone);
+        });
+        return;
+      }
+      fallbackDownload(dataURL, phone);
+    };
+
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(go).catch(go);
+    } else {
+      go();
+    }
+  }
+
+  function fallbackDownload(dataURL, phone) {
+    var a = document.createElement("a");
+    a.href = dataURL;
+    a.download = "tanker-report.png";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    if (phone) {
+      toast("تم تنزيل التقرير — جارٍ فتح واتساب لإرفاق الصورة");
+      setTimeout(function () {
+        window.open("https://wa.me/" + phone, "_blank", "noopener");
+      }, 700);
+    } else {
+      toast("تم تنزيل التقرير كصورة — أرفقها في واتساب");
+    }
+  }
+
+  /* ======================= الأحداث ======================= */
+  function onFieldChange(e) {
+    var card = e.target.closest(".card");
+    if (!card || card.id === "summaryCard") return;
+    var i = card.id.replace("card", "");
+    updateCard(i);
+    updateSummary();
+  }
+
+  function resetCard(i) {
+    $("cap" + i).value = "";
+    $("loaded" + i).value = "";
+    $("rate" + i).value = "";
+    $("note" + i).value = "";
+    $("plat" + i).value = (i === "1") ? "s.p.m/1" : "s.p.m/2";
+    updateCard(i);
+  }
+
+  function setMode(m) {
+    S.mode = m;
+    var btns = $("modeBar").querySelectorAll("button");
+    for (var k = 0; k < btns.length; k++) {
+      btns[k].classList.toggle("active", btns[k].getAttribute("data-mode") === m);
+    }
+    $("card2").classList.toggle("hidden", m !== "dual");
+    $("grid").classList.toggle("dual", m === "dual");
+    updateAll();
+  }
+
+  function bindEvents() {
+    var grid = $("grid");
+    grid.addEventListener("input", onFieldChange);
+    grid.addEventListener("change", onFieldChange);
+
+    $("modeBar").addEventListener("click", function (e) {
+      var b = e.target.closest("button[data-mode]");
+      if (b) setMode(b.getAttribute("data-mode"));
+    });
+
+    $("sendBtn").addEventListener("click", shareReport);
+
+    $("clearBtn").addEventListener("click", function () {
+      resetCard("1");
+      if (S.mode === "dual") resetCard("2");
+      updateSummary();
+      toast("تم مسح البيانات");
+    });
+
+    $("startOverlay").addEventListener("click", function (e) {
+      var b = e.target.closest("[data-start]");
+      if (!b) return;
+      setMode(b.getAttribute("data-start"));
+      $("startOverlay").classList.add("hide");
+    });
+  }
+
+  /* ======================= الساعة ======================= */
+  function startClock() {
+    function tick() {
+      var now = new Date();
+      $("clockTime").textContent = fmtClock(now);
+      $("clockDate").textContent = fmtDate(now);
+    }
+    tick();
+    setInterval(tick, 1000);
+  }
+
+  /* ======================= PWA ======================= */
+  function drawFallbackIcon(size) {
+    var c = document.createElement("canvas");
+    c.width = c.height = size;
+    var x = c.getContext("2d");
+    var u = size / 512;
+    x.scale(u, u);
+    var bg = x.createLinearGradient(0, 0, 512, 512);
+    bg.addColorStop(0, "#fdecea");
+    bg.addColorStop(1, "#fff5f5");
+    cRoundRect(x, 0, 0, 512, 512, 112);
+    x.fillStyle = bg;
+    x.fill();
+    var dg = x.createLinearGradient(180, 120, 340, 360);
+    dg.addColorStop(0, "#ef5350");
+    dg.addColorStop(1, "#8e1c1c");
+    x.beginPath();
+    x.moveTo(256, 96);
+    x.bezierCurveTo(302, 178, 344, 222, 344, 278);
+    x.arc(256, 278, 88, 0, Math.PI, false);
+    x.bezierCurveTo(168, 222, 210, 178, 256, 96);
+    x.closePath();
+    x.fillStyle = dg;
+    x.fill();
+    x.beginPath();
+    x.ellipse(228, 262, 19, 30, -0.35, 0, Math.PI * 2);
+    x.fillStyle = "rgba(255,255,255,.55)";
+    x.fill();
+    x.lineWidth = 12;
+    x.lineCap = "round";
+    x.strokeStyle = "rgba(198,40,40,.5)";
+    x.beginPath();
+    x.moveTo(130, 412);
+    x.quadraticCurveTo(190, 382, 250, 412);
+    x.quadraticCurveTo(310, 442, 382, 412);
+    x.stroke();
+    return c;
+  }
+
+  function initPWA() {
+    try {
+      var icon180 = drawFallbackIcon(180).toDataURL("image/png");
+      var apple = $("appleIcon");
+      if (apple) apple.setAttribute("href", icon180);
+    } catch (err) {
+      console.warn("Apple icon fallback skipped:", err);
+    }
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", function () {
+        navigator.serviceWorker.register("sw.js").catch(function (err) {
+          console.warn("SW registration failed:", err);
+        });
+      });
+    }
+  }
+
+  /* ======================= التشغيل ======================= */
+  function init() {
+    $("grid").innerHTML = cardHTML(1) + cardHTML(2);
+    $("plat1").value = "s.p.m/1";
+    $("plat2").value = "s.p.m/2";
+    $("card2").classList.add("hidden");
+    $("summaryCard").classList.add("hidden");
+    $("year").textContent = new Date().getFullYear();
+    updateCard(1);
+    updateCard(2);
+    updateSummary();
+    bindEvents();
+    startClock();
+    initPWA();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+
+})();
+</script>
+</body>
+</html>
