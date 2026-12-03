@@ -9,6 +9,11 @@
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+
+<!-- Firebase SDKs -->
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+
 <style>
 :root{
   --bg:#0f172a; --card:rgba(30,41,59,.7); --text:#f8fafc;
@@ -28,7 +33,7 @@ body{
   padding:20px; text-align:center;
 }
 #lockScreen .icon{font-size:70px;margin-bottom:20px;color:var(--danger)}
-#lockScreen h2{margin-bottom:10px;font-size:22px}
+#lockScreen h2{margin-bottom:10px;font-size:22px;color:#f8fafc}
 #lockScreen p{color:var(--muted);margin-bottom:20px;font-size:14px}
 #lockScreen input{
   padding:15px; border-radius:12px; border:1px solid #334155;
@@ -155,6 +160,7 @@ h1{
   border-radius:12px; font-weight:700; font-size:14px;
   box-shadow:0 10px 30px rgba(0,0,0,.4);
   opacity:0; transition:.3s; z-index:900; pointer-events:none;
+  text-align:center; max-width:90vw;
 }
 #toast.show{opacity:1; transform:translateX(-50%) translateY(0)}
 
@@ -173,10 +179,10 @@ h1{
 <!-- ============ شاشة القفل ============ -->
 <div id="lockScreen">
   <div class="icon">🔒</div>
-  <h2>البرنامج معطّل حالياً</h2>
-  <p>أدخل كلمة المرور لإعادة التفعيل</p>
+  <h2 id="lockTitle">البرنامج معطّل حالياً</h2>
+  <p id="lockSub">أدخل كلمة المرور لإعادة التفعيل</p>
   <input type="password" id="unlockPwd" placeholder="•••••••" autocomplete="off">
-  <button onclick="unlockApp()">تفعيل البرنامج</button>
+  <button id="unlockBtn" onclick="unlockApp()">تفعيل البرنامج</button>
   <div class="error" id="unlockError">❌ كلمة المرور غير صحيحة</div>
 </div>
 
@@ -214,7 +220,7 @@ h1{
 
 <script>
 /* ================================================================
-   الإعدادات
+   الإعدادات الأساسية
    ================================================================ */
 const PASSWORD = 'osama2291977';
 const WHATSAPP_NUMBER = '9647802083721';
@@ -224,11 +230,11 @@ const STORAGE_KEY = 'tuba_hub_disabled';
    الوحدات (البرامج الستة)
    ================================================================ */
 const MODULES = [
-  { id: 'analysis',     name: 'نتائج تحليل النفط',  sub: 'مختبر النفط',              icon: '🔬', file: 'modules/analysis.html',     accent: '#f59e0b' },
-  { id: 'tanks',        name: 'إدارة الخزانات',     sub: 'المخزون والأرصدة',        icon: '🛢️', file: 'modules/tanks.html',        accent: '#10b981' },
-  { id: 'tankers',      name: 'تحميل الصهاريج',     sub: 'التحميل السحابي',          icon: '🚛', file: 'modules/tankers.html',      accent: '#3b82f6' },
-  { id: 'shipments',    name: 'تقرير الإرسال',      sub: 'المستودعات',               icon: '📦', file: 'modules/shipments.html',    accent: '#22c55e' },
-  { id: 'carriers',     name: 'ناقلات النفط',       sub: 'المنصات والحمولة',         icon: '⛽', file: 'modules/carriers.html',     accent: '#ef4444' },
+  { id: 'analysis',     name: 'نتائج تحليل النفط',  sub: 'مختبر النفط',               icon: '🔬', file: 'modules/analysis.html',     accent: '#f59e0b' },
+  { id: 'tanks',        name: 'إدارة الخزانات',     sub: 'المخزون والأرصدة',         icon: '🛢️', file: 'modules/tanks.html',        accent: '#10b981' },
+  { id: 'tankers',      name: 'تحميل الصهاريج',     sub: 'التحميل السحابي',           icon: '🚛', file: 'modules/tankers.html',      accent: '#3b82f6' },
+  { id: 'shipments',    name: 'تقرير الإرسال',      sub: 'المستودعات',                icon: '📦', file: 'modules/shipments.html',    accent: '#22c55e' },
+  { id: 'carriers',     name: 'ناقلات النفط',       sub: 'المنصات والحمولة',          icon: '⛽', file: 'modules/carriers.html',     accent: '#ef4444' },
   { id: 'daily-report', name: 'المستودع اليومي',    sub: 'المخزون والضخ والاستلامات', icon: '🏭', file: 'modules/daily-report.html', accent: '#06b6d4' }
 ];
 
@@ -360,53 +366,167 @@ function cleanModule(doc){
       el.readOnly = false;
     }
   });
-
-  console.log('✅ Module cleaned:', doc.title);
 }
 
 /* ================================================================
-   التعطيل / التفعيل
+   🔥 Firebase - للتعطيل السحابي المركزي
    ================================================================ */
-function disableApp(){
-  const pwd = prompt('🔒 أدخل كلمة المرور لتعطيل البرنامج:');
-  if (pwd === null) return;
-  if (pwd === PASSWORD) {
-    localStorage.setItem(STORAGE_KEY, 'true');
-    applyLock();
-    toast('✅ تم تعطيل البرنامج');
-  } else {
-    alert('❌ كلمة المرور غير صحيحة');
+const firebaseConfig = {
+  apiKey: "AIzaSyA6etxglLiUfiUDRPT7jigoCJtbAPwzWmnw",
+  authDomain: "manasa-ece8c.firebaseapp.com",
+  projectId: "manasa-ece8c",
+  storageBucket: "manasa-ece8c.firebasestorage.app",
+  messagingSenderId: "497003265490",
+  appId: "1:497003265490:web:78c01c0d14eeed972b1c0b"
+};
+
+let db = null;
+let cloudDisabled = false;
+let localDisabled = localStorage.getItem(STORAGE_KEY) === 'true';
+let myDeviceOverride = false; // لتفعيل محلي متجاوز للسحابة
+
+try {
+  if (typeof firebase !== 'undefined') {
+    firebase.initializeApp(firebaseConfig);
+    db = firebase.firestore();
+    console.log('✅ Firebase متصل');
   }
+} catch(e) {
+  console.warn('⚠️ Firebase غير متصل');
 }
 
-function unlockApp(){
-  const pwd = document.getElementById('unlockPwd').value;
-  if (pwd === PASSWORD) {
-    localStorage.setItem(STORAGE_KEY, 'false');
-    document.getElementById('lockScreen').style.display = 'none';
-    document.getElementById('hub').style.display = 'block';
-    document.querySelector('.bottom-bar').style.display = 'flex';
-    document.getElementById('unlockPwd').value = '';
-    document.getElementById('unlockError').style.display = 'none';
-    toast('✅ تم تفعيل البرنامج');
-  } else {
-    document.getElementById('unlockError').style.display = 'block';
-    document.getElementById('unlockPwd').value = '';
-    document.getElementById('unlockPwd').focus();
-  }
+/* ================================================================
+   حالة القفل
+   ================================================================ */
+function isLocked(){
+  return localDisabled || (cloudDisabled && !myDeviceOverride);
 }
 
 function applyLock(){
-  document.getElementById('lockScreen').style.display = 'flex';
-  document.getElementById('hub').style.display = 'none';
-  document.querySelector('.bottom-bar').style.display = 'none';
-  closeModule();
+  if (isLocked()) {
+    document.getElementById('lockScreen').style.display = 'flex';
+    document.getElementById('hub').style.display = 'none';
+    document.querySelector('.bottom-bar').style.display = 'none';
+    closeModule();
+
+    const title = document.getElementById('lockTitle');
+    const sub = document.getElementById('lockSub');
+    const input = document.getElementById('unlockPwd');
+    const btn = document.getElementById('unlockBtn');
+
+    if (cloudDisabled && !myDeviceOverride) {
+      title.textContent = '⛔ البرنامج معطّل من الإدارة';
+      sub.textContent = 'يرجى التواصل مع المسؤول';
+      input.style.display = 'none';
+      btn.style.display = 'none';
+    } else {
+      title.textContent = 'البرنامج معطّل حالياً';
+      sub.textContent = 'أدخل كلمة المرور لإعادة التفعيل';
+      input.style.display = 'block';
+      btn.style.display = 'block';
+    }
+  } else {
+    document.getElementById('lockScreen').style.display = 'none';
+    document.getElementById('hub').style.display = 'block';
+    document.querySelector('.bottom-bar').style.display = 'flex';
+  }
+}
+
+/* ================================================================
+   الاستماع الفوري للسحابة
+   ================================================================ */
+if (db) {
+  db.collection('settings').doc('killswitch').onSnapshot(doc => {
+    if (doc.exists) {
+      const wasDisabled = cloudDisabled;
+      cloudDisabled = doc.data().disabled === true;
+
+      if (wasDisabled && !cloudDisabled) {
+        myDeviceOverride = false;
+        toast('✅ تم تفعيل البرنامج من الإدارة');
+      }
+      if (!wasDisabled && cloudDisabled) {
+        toast('⛔ تم تعطيل البرنامج من الإدارة');
+      }
+
+      applyLock();
+    }
+  }, err => {
+    console.warn('⚠️ فشل الاتصال بمفتاح التعطيل:', err);
+  });
+}
+
+/* ================================================================
+   🔒 تعطيل — من داخل التطبيق (يعطل كل الأجهزة!)
+   ================================================================ */
+async function disableApp(){
+  const pwd = prompt('🔒 أدخل كلمة المرور:\n\n⚠️ سيتم تعطيل البرنامج على جميع الأجهزة المتصلة.');
+  if (pwd === null) return;
+
+  if (pwd !== PASSWORD) {
+    alert('❌ كلمة المرور غير صحيحة');
+    return;
+  }
+
+  if (db) {
+    try {
+      await db.collection('settings').doc('killswitch').set({
+        disabled: true,
+        timestamp: firebase.firestore.FieldValue.serverTimestamp()
+      }, { merge: true });
+      toast('⛔ تم تعطيل البرنامج على جميع الأجهزة');
+      return;
+    } catch(e) {
+      console.warn('Firebase write failed:', e);
+      alert('⚠️ فشل الاتصال بالسحابة، سيتم التعطيل محلياً فقط');
+    }
+  }
+
+  localDisabled = true;
+  localStorage.setItem(STORAGE_KEY, 'true');
+  applyLock();
+  toast('🔒 تم التعطيل محلياً فقط');
+}
+
+/* ================================================================
+   🔓 تفعيل — من داخل التطبيق (يفعل كل الأجهزة!)
+   ================================================================ */
+async function unlockApp(){
+  const pwd = document.getElementById('unlockPwd').value;
+
+  if (pwd !== PASSWORD) {
+    document.getElementById('unlockError').style.display = 'block';
+    document.getElementById('unlockPwd').value = '';
+    document.getElementById('unlockPwd').focus();
+    return;
+  }
+
+  if (cloudDisabled && db) {
+    try {
+      await db.collection('settings').doc('killswitch').set({
+        disabled: false,
+        timestamp: firebase.firestore.FieldValue.serverTimestamp()
+      }, { merge: true });
+      toast('✅ تم تفعيل البرنامج على جميع الأجهزة');
+      myDeviceOverride = false;
+    } catch(e) {
+      console.warn('Firebase write failed:', e);
+      myDeviceOverride = true;
+      toast('⚠️ تم التفعيل على هذا الجهاز فقط');
+    }
+  } else {
+    localDisabled = false;
+    localStorage.setItem(STORAGE_KEY, 'false');
+    toast('✅ تم تفعيل البرنامج');
+  }
+
+  applyLock();
+  document.getElementById('unlockPwd').value = '';
+  document.getElementById('unlockError').style.display = 'none';
 }
 
 /* التحقق عند التشغيل */
-if (localStorage.getItem(STORAGE_KEY) === 'true') {
-  applyLock();
-}
+applyLock();
 
 /* ================================================================
    واتساب
@@ -449,7 +569,7 @@ function toast(msg){
   t.textContent = msg;
   t.classList.add('show');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => t.classList.remove('show'), 2800);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 3000);
 }
 
 /* ================================================================
@@ -470,6 +590,9 @@ window.addEventListener('popstate', () => {
 
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && moduleView.style.display === 'flex') closeModule();
+  if (e.key === 'Enter' && document.getElementById('lockScreen').style.display === 'flex') {
+    unlockApp();
+  }
 });
 </script>
 </body>
