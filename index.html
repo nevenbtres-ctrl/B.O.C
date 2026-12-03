@@ -32,7 +32,7 @@ body{
   display:none; flex-direction:column; align-items:center; justify-content:center;
   padding:20px; text-align:center;
 }
-#lockScreen .icon{font-size:70px;margin-bottom:20px;color:var(--danger)}
+#lockScreen .icon{font-size:70px;margin-bottom:20px;color:var(--danger); cursor:pointer; user-select:none;}
 #lockScreen h2{margin-bottom:10px;font-size:22px;color:#f8fafc}
 #lockScreen p{color:var(--muted);margin-bottom:20px;font-size:14px}
 #lockScreen input{
@@ -178,7 +178,7 @@ h1{
 
 <!-- ============ شاشة القفل ============ -->
 <div id="lockScreen">
-  <div class="icon">🔒</div>
+  <div class="icon" id="lockIcon">🔒</div>
   <h2 id="lockTitle">البرنامج معطّل حالياً</h2>
   <p id="lockSub">أدخل كلمة المرور لإعادة التفعيل</p>
   <input type="password" id="unlockPwd" placeholder="•••••••" autocomplete="off">
@@ -296,7 +296,6 @@ function closeModule(){
    🤖 دالة التنظيف التلقائي للوحدات
    ================================================================ */
 function cleanModule(doc){
-  // 1) إزالة روابط PWA
   doc.querySelectorAll('link[rel="manifest"]').forEach(el => el.remove());
   doc.querySelectorAll('link[rel="apple-touch-icon"]').forEach(el => el.remove());
   doc.querySelectorAll('link[rel="icon"]').forEach(el => el.remove());
@@ -305,7 +304,6 @@ function cleanModule(doc){
   doc.querySelectorAll('meta[name="apple-mobile-web-app-title"]').forEach(el => el.remove());
   doc.querySelectorAll('meta[name="mobile-web-app-capable"]').forEach(el => el.remove());
 
-  // 2) تعطيل جميع تسجيلات Service Worker
   doc.querySelectorAll('script').forEach(s => {
     const txt = s.textContent || '';
     if (txt.includes('serviceWorker') && (txt.includes('register') || txt.includes('getRegistrations'))) {
@@ -313,13 +311,11 @@ function cleanModule(doc){
     }
   });
 
-  // 3) إزالة شاشات التثبيت الإلزامية
   ['force-install-overlay','installAppBtn','force-install-btn','force-install-hint'].forEach(id => {
     const el = doc.getElementById(id);
     if (el) el.remove();
   });
 
-  // 4) تحليل.html — إزالة صفحة الدخول + إظهار الواجهة
   const loginPage = doc.getElementById('loginPage');
   const mainSection = doc.getElementById('mainSection');
   if (loginPage) loginPage.remove();
@@ -336,29 +332,16 @@ function cleanModule(doc){
     }
   });
 
-  // 5) إزالة أزرار التعطيل الداخلية
   ['btnLock','disableResetBtn'].forEach(id => {
     const el = doc.getElementById(id);
     if (el) el.remove();
   });
 
-  // 6) إزالة نوافذ كلمة المرور الداخلية
   ['passwordOverlay','passwordModal','authAlert'].forEach(id => {
     const el = doc.getElementById(id);
     if (el) el.remove();
   });
 
-  // 7) إزالة الـ overlays التي تحجب المحتوى
-  doc.querySelectorAll('body > div[style*="position: fixed"][style*="inset: 0"]').forEach(el => {
-    if (el.id !== 'toast' && !el.id.includes('module')) {
-      const txt = el.textContent || '';
-      if (txt.includes('تثبيت') || txt.includes('Install') || txt.includes('install')) {
-        el.remove();
-      }
-    }
-  });
-
-  // 8) إعادة تمكين جميع الحقول
   const allInputs = doc.querySelectorAll('input, select, textarea, button');
   allInputs.forEach(el => {
     if (el.id !== 'btnLock' && el.id !== 'disableResetBtn') {
@@ -383,13 +366,12 @@ const firebaseConfig = {
 let db = null;
 let cloudDisabled = false;
 let localDisabled = localStorage.getItem(STORAGE_KEY) === 'true';
-let myDeviceOverride = false; // لتفعيل محلي متجاوز للسحابة
+let myDeviceOverride = false;
 
 try {
   if (typeof firebase !== 'undefined') {
     firebase.initializeApp(firebaseConfig);
     db = firebase.firestore();
-    console.log('✅ Firebase متصل');
   }
 } catch(e) {
   console.warn('⚠️ Firebase غير متصل');
@@ -433,6 +415,22 @@ function applyLock(){
 }
 
 /* ================================================================
+   🕵️‍♂️ ميزة النقر الخفي (5 نقرات على القفل لإظهار كلمة المرور)
+   ================================================================ */
+let iconTaps = 0;
+document.getElementById('lockIcon').addEventListener('click', () => {
+  if (cloudDisabled && !myDeviceOverride) {
+    iconTaps++;
+    if (iconTaps >= 5) {
+      document.getElementById('unlockPwd').style.display = 'block';
+      document.getElementById('unlockBtn').style.display = 'block';
+      document.getElementById('lockSub').textContent = 'أدخل كلمة المرور لتفعيل النظام بالكامل';
+      iconTaps = 0; // إعادة تصفير العداد
+    }
+  }
+});
+
+/* ================================================================
    الاستماع الفوري للسحابة
    ================================================================ */
 if (db) {
@@ -457,7 +455,7 @@ if (db) {
 }
 
 /* ================================================================
-   🔒 تعطيل — من داخل التطبيق (يعطل كل الأجهزة!)
+   🔒 تعطيل — من داخل التطبيق
    ================================================================ */
 async function disableApp(){
   const pwd = prompt('🔒 أدخل كلمة المرور:\n\n⚠️ سيتم تعطيل البرنامج على جميع الأجهزة المتصلة.');
@@ -489,7 +487,7 @@ async function disableApp(){
 }
 
 /* ================================================================
-   🔓 تفعيل — من داخل التطبيق (يفعل كل الأجهزة!)
+   🔓 تفعيل — من داخل التطبيق
    ================================================================ */
 async function unlockApp(){
   const pwd = document.getElementById('unlockPwd').value;
@@ -520,6 +518,11 @@ async function unlockApp(){
     toast('✅ تم تفعيل البرنامج');
   }
 
+  // إخفاء الحقل بعد التفعيل
+  document.getElementById('unlockPwd').style.display = 'none';
+  document.getElementById('unlockBtn').style.display = 'none';
+  document.getElementById('lockSub').textContent = 'أدخل كلمة المرور لإعادة التفعيل';
+  
   applyLock();
   document.getElementById('unlockPwd').value = '';
   document.getElementById('unlockError').style.display = 'none';
@@ -590,7 +593,7 @@ window.addEventListener('popstate', () => {
 
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && moduleView.style.display === 'flex') closeModule();
-  if (e.key === 'Enter' && document.getElementById('lockScreen').style.display === 'flex') {
+  if (e.key === 'Enter' && document.getElementById('lockScreen').style.display === 'flex' && document.getElementById('unlockPwd').style.display !== 'none') {
     unlockApp();
   }
 });
