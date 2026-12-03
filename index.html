@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>أتمتة مستودع الطوبة</title>
+<meta name="theme-color" content="#0f172a">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0f172a; --card:rgba(30,41,59,.7); --text:#f8fafc;
+  --muted:#94a3b8; --blue:#3b82f6; --orange:#f59e0b;
+  --danger:#ef4444; --green:#10b981;
+}
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Cairo',sans-serif;-webkit-tap-highlight-color:transparent}
+body{
+  background:linear-gradient(135deg,#020617 0%,#0f172a 100%);
+  color:var(--text); min-height:100vh; overflow-x:hidden;
+}
+
+/* ============ شاشة القفل ============ */
+#lockScreen{
+  position:fixed; inset:0; z-index:9999; background:#020617;
+  display:none; flex-direction:column; align-items:center; justify-content:center;
+  padding:20px; text-align:center;
+}
+#lockScreen .icon{font-size:70px;margin-bottom:20px;color:var(--danger)}
+#lockScreen h2{margin-bottom:10px;font-size:22px}
+#lockScreen p{color:var(--muted);margin-bottom:20px;font-size:14px}
+#lockScreen input{
+  padding:15px; border-radius:12px; border:1px solid #334155;
+  background:#1e293b; color:#fff; font-size:16px; text-align:center;
+  width:100%; max-width:300px; margin-bottom:15px; outline:none;
+}
+#lockScreen input:focus{border-color:var(--blue)}
+#lockScreen button{
+  padding:15px 30px; border-radius:12px; border:none;
+  background:var(--green); color:#fff; font-weight:700; font-size:16px;
+  cursor:pointer; width:100%; max-width:300px;
+}
+#lockScreen .error{color:var(--danger);font-size:14px;margin-top:10px;display:none}
+
+/* ============ الواجهة الرئيسية ============ */
+#hub{padding-bottom:100px; min-height:100vh}
+
+header{
+  padding:36px 20px 20px; text-align:center;
+  display:flex; flex-direction:column; align-items:center;
+}
+.logo{
+  width:110px; height:110px; border-radius:28px; background:#fff;
+  box-shadow:0 15px 35px rgba(0,0,0,.5);
+  display:flex; align-items:center; justify-content:center;
+  margin-bottom:18px; overflow:hidden;
+}
+.logo img{width:100%;height:100%;object-fit:cover}
+h1{
+  font-size:28px; font-weight:900;
+  background:linear-gradient(to right,#60a5fa,#fbbf24);
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+  margin-bottom:6px;
+}
+.credit{
+  font-size:17px; color:var(--orange); font-weight:700;
+  letter-spacing:.5px; margin-bottom:6px;
+}
+.subtitle{color:var(--muted);font-size:13px;margin-bottom:24px}
+
+/* ============ بطاقات البرامج ============ */
+.cards{
+  display:grid; grid-template-columns:repeat(2,1fr); gap:14px;
+  padding:0 20px; max-width:800px; margin:0 auto;
+}
+@media(min-width:600px){.cards{grid-template-columns:repeat(3,1fr)}}
+
+.card{
+  background:var(--card); backdrop-filter:blur(12px);
+  border:1px solid rgba(255,255,255,.08); border-radius:22px;
+  padding:24px 14px 20px; text-align:center; cursor:pointer;
+  transition:all .3s ease; position:relative; overflow:hidden;
+  box-shadow:0 8px 20px rgba(0,0,0,.25);
+}
+.card::before{
+  content:''; position:absolute; inset:0; opacity:0;
+  background:linear-gradient(135deg,var(--accent),transparent);
+  transition:opacity .3s; z-index:0;
+}
+.card:hover{transform:translateY(-5px); border-color:var(--accent)}
+.card:hover::before{opacity:.15}
+.card:active{transform:scale(.97)}
+.card > *{position:relative; z-index:1}
+.card-icon{
+  font-size:42px; margin-bottom:12px; display:block;
+  filter:drop-shadow(0 4px 10px rgba(0,0,0,.4));
+}
+.card-title{
+  font-size:15px; font-weight:800; color:var(--text);
+  line-height:1.4;
+}
+.card-sub{
+  font-size:11px; color:var(--muted); margin-top:4px;
+}
+
+/* ============ الشريط السفلي ============ */
+.bottom-bar{
+  position:fixed; bottom:0; left:0; right:0;
+  background:rgba(15,23,42,.95); backdrop-filter:blur(15px);
+  padding:12px 16px; display:flex; justify-content:center; gap:10px;
+  border-top:1px solid rgba(255,255,255,.08); z-index:100;
+}
+.btn-bar{
+  padding:11px 18px; border-radius:30px; border:none;
+  font-weight:800; font-size:14px; cursor:pointer;
+  display:flex; align-items:center; gap:6px;
+  transition:transform .15s;
+}
+.btn-bar:active{transform:scale(.95)}
+.btn-wa{background:#25D366; color:#fff}
+.btn-install{background:var(--orange); color:#111}
+.btn-lock{background:var(--danger); color:#fff}
+
+/* ============ عارض الوحدات ============ */
+#moduleView{
+  display:none; position:fixed; inset:0; z-index:500;
+  background:#020617; flex-direction:column;
+}
+#moduleHeader{
+  padding:12px 16px; background:rgba(15,23,42,.98);
+  border-bottom:1px solid rgba(255,255,255,.08);
+  display:flex; align-items:center; gap:12px; z-index:10;
+}
+.back-btn{
+  background:transparent; border:none; color:var(--blue);
+  font-size:15px; font-weight:800; cursor:pointer;
+  padding:8px 14px; border-radius:20px;
+  display:flex; align-items:center; gap:6px;
+  transition:background .2s;
+}
+.back-btn:hover{background:rgba(59,130,246,.15)}
+#moduleTitle{font-weight:800;font-size:15px;color:var(--text)}
+#moduleFrame{
+  flex:1; width:100%; border:none; background:#fff;
+  opacity:0; transition:opacity .35s;
+}
+#moduleFrame.ready{opacity:1}
+
+/* ============ Toast ============ */
+#toast{
+  position:fixed; bottom:110px; left:50%;
+  transform:translateX(-50%) translateY(30px);
+  background:#1e293b; color:#fff; padding:12px 24px;
+  border-radius:12px; font-weight:700; font-size:14px;
+  box-shadow:0 10px 30px rgba(0,0,0,.4);
+  opacity:0; transition:.3s; z-index:900; pointer-events:none;
+}
+#toast.show{opacity:1; transform:translateX(-50%) translateY(0)}
+
+@media(max-width:380px){
+  .cards{grid-template-columns:1fr 1fr; gap:10px; padding:0 12px}
+  .card{padding:18px 8px}
+  .card-icon{font-size:34px}
+  .card-title{font-size:13px}
+  h1{font-size:22px}
+  .logo{width:90px;height:90px}
+}
+</style>
+</head>
+<body>
+
+<!-- ============ شاشة القفل ============ -->
+<div id="lockScreen">
+  <div class="icon">🔒</div>
+  <h2>البرنامج معطّل حالياً</h2>
+  <p>أدخل كلمة المرور لإعادة التفعيل</p>
+  <input type="password" id="unlockPwd" placeholder="•••••••" autocomplete="off">
+  <button onclick="unlockApp()">تفعيل البرنامج</button>
+  <div class="error" id="unlockError">❌ كلمة المرور غير صحيحة</div>
+</div>
+
+<!-- ============ الواجهة الرئيسية ============ -->
+<div id="hub">
+  <header>
+    <div class="logo">
+      <img src="icon-192.png" alt="Tuba" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect fill=%22%23f59e0b%22 width=%22100%22 height=%22100%22 rx=%2220%22/><text x=%2250%22 y=%2265%22 font-size=%2250%22 text-anchor=%22middle%22 fill=%22%23fff%22 font-weight=%22bold%22>T</text></svg>'">
+    </div>
+    <h1>أتمتة مستودع الطوبة</h1>
+    <div class="credit">برمجة وتصميم: أسامة عبد العباس</div>
+    <div class="subtitle">اختر البرنامج الذي تريد فتحه</div>
+  </header>
+
+  <div class="cards" id="cards"></div>
+</div>
+
+<!-- ============ عارض الوحدات ============ -->
+<div id="moduleView">
+  <div id="moduleHeader">
+    <button class="back-btn" onclick="closeModule()">← رجوع</button>
+    <span id="moduleTitle"></span>
+  </div>
+  <iframe id="moduleFrame" allow="clipboard-write"></iframe>
+</div>
+
+<!-- ============ الشريط السفلي ============ -->
+<div class="bottom-bar">
+  <button class="btn-bar btn-wa" onclick="contactWhatsApp()">💬 راسلنا</button>
+  <button class="btn-bar btn-install" id="installBtn" style="display:none" onclick="installPWA()">📲 تثبيت</button>
+  <button class="btn-bar btn-lock" onclick="disableApp()">🔒 تعطيل</button>
+</div>
+
+<div id="toast"></div>
+
+<script>
+/* ================================================================
+   الإعدادات
+   ================================================================ */
+const PASSWORD = 'osama2291977';
+const WHATSAPP_NUMBER = '9647802083721';
+const STORAGE_KEY = 'tuba_hub_disabled';
+
+/* ================================================================
+   الوحدات (البرامج الستة)
+   ================================================================ */
+const MODULES = [
+  { id: 'analysis',     name: 'نتائج تحليل النفط',  sub: 'مختبر النفط',              icon: '🔬', file: 'modules/analysis.html',     accent: '#f59e0b' },
+  { id: 'tanks',        name: 'إدارة الخزانات',     sub: 'المخزون والأرصدة',        icon: '🛢️', file: 'modules/tanks.html',        accent: '#10b981' },
+  { id: 'tankers',      name: 'تحميل الصهاريج',     sub: 'التحميل السحابي',          icon: '🚛', file: 'modules/tankers.html',      accent: '#3b82f6' },
+  { id: 'shipments',    name: 'تقرير الإرسال',      sub: 'المستودعات',               icon: '📦', file: 'modules/shipments.html',    accent: '#22c55e' },
+  { id: 'carriers',     name: 'ناقلات النفط',       sub: 'المنصات والحمولة',         icon: '⛽', file: 'modules/carriers.html',     accent: '#ef4444' },
+  { id: 'daily-report', name: 'المستودع اليومي',    sub: 'المخزون والضخ والاستلامات', icon: '🏭', file: 'modules/daily-report.html', accent: '#06b6d4' }
+];
+
+/* ================================================================
+   بناء البطاقات
+   ================================================================ */
+const cardsEl = document.getElementById('cards');
+cardsEl.innerHTML = MODULES.map(m => `
+  <div class="card" onclick="openModule('${m.id}')" style="--accent:${m.accent}">
+    <span class="card-icon">${m.icon}</span>
+    <div class="card-title">${m.name}</div>
+    <div class="card-sub">${m.sub}</div>
+  </div>
+`).join('');
+
+/* ================================================================
+   فتح / إغلاق الوحدات
+   ================================================================ */
+const moduleView = document.getElementById('moduleView');
+const moduleFrame = document.getElementById('moduleFrame');
+const moduleTitle = document.getElementById('moduleTitle');
+
+function openModule(id){
+  const m = MODULES.find(x => x.id === id);
+  if (!m) return;
+
+  moduleTitle.textContent = m.name;
+  moduleFrame.classList.remove('ready');
+  moduleFrame.style.opacity = '0';
+  moduleView.style.display = 'flex';
+  document.body.style.overflow = 'hidden';
+
+  moduleFrame.src = m.file;
+
+  moduleFrame.onload = function onLoadOnce(){
+    moduleFrame.onload = null;
+    try {
+      const doc = moduleFrame.contentDocument;
+      if (doc) cleanModule(doc);
+      requestAnimationFrame(() => {
+        moduleFrame.classList.add('ready');
+        moduleFrame.style.opacity = '1';
+      });
+    } catch(e) {
+      console.warn('Clean failed:', e);
+      moduleFrame.classList.add('ready');
+      moduleFrame.style.opacity = '1';
+    }
+  };
+}
+
+function closeModule(){
+  moduleView.style.display = 'none';
+  moduleFrame.src = 'about:blank';
+  document.body.style.overflow = '';
+}
+
+/* ================================================================
+   🤖 دالة التنظيف التلقائي للوحدات
+   ================================================================ */
+function cleanModule(doc){
+  // 1) إزالة روابط PWA
+  doc.querySelectorAll('link[rel="manifest"]').forEach(el => el.remove());
+  doc.querySelectorAll('link[rel="apple-touch-icon"]').forEach(el => el.remove());
+  doc.querySelectorAll('link[rel="icon"]').forEach(el => el.remove());
+  doc.querySelectorAll('meta[name="apple-mobile-web-app-capable"]').forEach(el => el.remove());
+  doc.querySelectorAll('meta[name="apple-mobile-web-app-status-bar-style"]').forEach(el => el.remove());
+  doc.querySelectorAll('meta[name="apple-mobile-web-app-title"]').forEach(el => el.remove());
+  doc.querySelectorAll('meta[name="mobile-web-app-capable"]').forEach(el => el.remove());
+
+  // 2) تعطيل جميع تسجيلات Service Worker
+  doc.querySelectorAll('script').forEach(s => {
+    const txt = s.textContent || '';
+    if (txt.includes('serviceWorker') && (txt.includes('register') || txt.includes('getRegistrations'))) {
+      s.textContent = '/* SW disabled by hub */';
+    }
+  });
+
+  // 3) إزالة شاشات التثبيت الإلزامية
+  ['force-install-overlay','installAppBtn','force-install-btn','force-install-hint'].forEach(id => {
+    const el = doc.getElementById(id);
+    if (el) el.remove();
+  });
+
+  // 4) تحليل.html — إزالة صفحة الدخول + إظهار الواجهة
+  const loginPage = doc.getElementById('loginPage');
+  const mainSection = doc.getElementById('mainSection');
+  if (loginPage) loginPage.remove();
+  if (mainSection) {
+    mainSection.style.display = 'block';
+    mainSection.classList.remove('locked');
+  }
+  doc.querySelectorAll('script').forEach(s => {
+    const txt = s.textContent || '';
+    if (txt.includes('LOCK_PASSWORD') || txt.includes('LOGIN_PASSWORD')) {
+      s.textContent = txt.replace(/const\s+(LOCK|LOGIN)_PASSWORD\s*=\s*['"][^'"]*['"]/g, (match, p) => {
+        return `const ${p}_PASSWORD = '__DISABLED__';`;
+      });
+    }
+  });
+
+  // 5) إزالة أزرار التعطيل الداخلية
+  ['btnLock','disableResetBtn'].forEach(id => {
+    const el = doc.getElementById(id);
+    if (el) el.remove();
+  });
+
+  // 6) إزالة نوافذ كلمة المرور الداخلية
+  ['passwordOverlay','passwordModal','authAlert'].forEach(id => {
+    const el = doc.getElementById(id);
+    if (el) el.remove();
+  });
+
+  // 7) إزالة الـ overlays التي تحجب المحتوى
+  doc.querySelectorAll('body > div[style*="position: fixed"][style*="inset: 0"]').forEach(el => {
+    if (el.id !== 'toast' && !el.id.includes('module')) {
+      const txt = el.textContent || '';
+      if (txt.includes('تثبيت') || txt.includes('Install') || txt.includes('install')) {
+        el.remove();
+      }
+    }
+  });
+
+  // 8) إعادة تمكين جميع الحقول
+  const allInputs = doc.querySelectorAll('input, select, textarea, button');
+  allInputs.forEach(el => {
+    if (el.id !== 'btnLock' && el.id !== 'disableResetBtn') {
+      el.disabled = false;
+      el.readOnly = false;
+    }
+  });
+
+  console.log('✅ Module cleaned:', doc.title);
+}
+
+/* ================================================================
+   التعطيل / التفعيل
+   ================================================================ */
+function disableApp(){
+  const pwd = prompt('🔒 أدخل كلمة المرور لتعطيل البرنامج:');
+  if (pwd === null) return;
+  if (pwd === PASSWORD) {
+    localStorage.setItem(STORAGE_KEY, 'true');
+    applyLock();
+    toast('✅ تم تعطيل البرنامج');
+  } else {
+    alert('❌ كلمة المرور غير صحيحة');
+  }
+}
+
+function unlockApp(){
+  const pwd = document.getElementById('unlockPwd').value;
+  if (pwd === PASSWORD) {
+    localStorage.setItem(STORAGE_KEY, 'false');
+    document.getElementById('lockScreen').style.display = 'none';
+    document.getElementById('hub').style.display = 'block';
+    document.querySelector('.bottom-bar').style.display = 'flex';
+    document.getElementById('unlockPwd').value = '';
+    document.getElementById('unlockError').style.display = 'none';
+    toast('✅ تم تفعيل البرنامج');
+  } else {
+    document.getElementById('unlockError').style.display = 'block';
+    document.getElementById('unlockPwd').value = '';
+    document.getElementById('unlockPwd').focus();
+  }
+}
+
+function applyLock(){
+  document.getElementById('lockScreen').style.display = 'flex';
+  document.getElementById('hub').style.display = 'none';
+  document.querySelector('.bottom-bar').style.display = 'none';
+  closeModule();
+}
+
+/* التحقق عند التشغيل */
+if (localStorage.getItem(STORAGE_KEY) === 'true') {
+  applyLock();
+}
+
+/* ================================================================
+   واتساب
+   ================================================================ */
+function contactWhatsApp(){
+  const msg = encodeURIComponent('مرحباً، أرغب في الاستفسار عن برنامج أتمتة مستودع الطوبة.');
+  window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${msg}`, '_blank');
+}
+
+/* ================================================================
+   PWA Install
+   ================================================================ */
+let deferredPrompt;
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredPrompt = e;
+  const btn = document.getElementById('installBtn');
+  if (btn) btn.style.display = 'flex';
+});
+
+function installPWA(){
+  if (!deferredPrompt) {
+    toast('📲 استخدم قائمة المتصفح ← "تثبيت التطبيق"');
+    return;
+  }
+  deferredPrompt.prompt();
+  deferredPrompt.userChoice.then(r => {
+    if (r.outcome === 'accepted') toast('✅ تم التثبيت');
+    deferredPrompt = null;
+    document.getElementById('installBtn').style.display = 'none';
+  });
+}
+
+/* ================================================================
+   Toast
+   ================================================================ */
+let toastTimer;
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+/* ================================================================
+   Service Worker
+   ================================================================ */
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(e => console.warn('SW:', e));
+  });
+}
+
+/* ================================================================
+   اعتراض زر الرجوع في الهاتف
+   ================================================================ */
+window.addEventListener('popstate', () => {
+  if (moduleView.style.display === 'flex') closeModule();
+});
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && moduleView.style.display === 'flex') closeModule();
+});
+</script>
+</body>
+</html>
